@@ -1,11 +1,16 @@
 // Checks the "Authorization: Bearer <token>" header and puts the user id on req.userId.
+import { createHash } from 'node:crypto';
 import jwt from 'jsonwebtoken';
 import { HttpError } from '../lib/http.js';
+import { databaseUri } from '../lib/db.js';
 
+// JWT_SECRET is optional: without it, a secret is derived from the (private) database link,
+// so the only setting a deployment needs is the MongoDB connection string.
 export function jwtSecret() {
-  const secret = process.env.JWT_SECRET;
-  if (!secret) throw new HttpError(500, 'JWT_SECRET is not set. Add it to .env or your Vercel project settings.');
-  return secret;
+  if (process.env.JWT_SECRET) return process.env.JWT_SECRET;
+  const uri = databaseUri();
+  if (!uri) throw new HttpError(500, 'MONGODB_URI is not set. Add it in your Vercel project settings.');
+  return createHash('sha256').update(`fitjournal-jwt:${uri}`).digest('hex');
 }
 
 export function signToken(userId) {

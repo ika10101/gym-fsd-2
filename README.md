@@ -76,22 +76,37 @@ vercel.json               build settings and URL rewrites
 
 ## Deploying on Vercel
 
-1. **Create a database.** Sign up at [MongoDB Atlas](https://www.mongodb.com/atlas), create a free
-   M0 cluster, add a database user, and under *Network Access* allow `0.0.0.0/0` (Vercel's IPs
-   change). Copy the connection string (`mongodb+srv://…`).
-2. **Import the repo** in Vercel (*Add New → Project*). The settings come from `vercel.json`;
-   leave the framework preset as *Other*.
-3. **Add environment variables** in *Settings → Environment Variables*:
-   - `MONGODB_URI`: your Atlas connection string
-   - `JWT_SECRET`: any long random string
-4. **Deploy.** Open `https://<your-app>.vercel.app/api/health`. It should say
+The app needs one setting: **`MONGODB_URI`**, the link to a MongoDB database. The easiest way
+is to let Vercel create a free MongoDB Atlas database and fill in that setting for you.
+
+1. **Import the repo.** In Vercel, choose *Add New → Project*, pick this repository and
+   click *Deploy*. Leave the framework preset as *Other*. The build settings come from `vercel.json`.
+2. **Add the database.** Open the project, go to the **Storage** tab, click **Create Database**
+   (or *Browse Marketplace*), choose **MongoDB Atlas** and follow the prompts. Choose the
+   free plan and the region nearest you, and connect it to this project. Vercel adds
+   `MONGODB_URI` to the project automatically.
+3. **Redeploy.** Go to *Deployments*, open the menu (⋯) on the latest one and choose **Redeploy**,
+   so the app picks up the new setting.
+4. **Check it.** Open `https://<your-app>.vercel.app/api/health`. It should say
    `"database": "connected"`. Then open the site and create an account.
+
+<details>
+<summary>Using your own Atlas account instead</summary>
+
+Create a free M0 cluster at [mongodb.com/atlas](https://www.mongodb.com/atlas), add a database user,
+and allow `0.0.0.0/0` under *Network Access*. Then copy the `mongodb+srv://…` connection string
+(*Connect → Drivers*) into a `MONGODB_URI` environment variable in Vercel (*Settings →
+Environment Variables*) and redeploy.
+</details>
+
+`JWT_SECRET` (any long random string) is optional. If it isn't set, the login-token secret is
+derived from `MONGODB_URI`.
 
 ## Running locally (optional)
 
 ```bash
 npm install
-cp .env.example .env      # then fill in MONGODB_URI and JWT_SECRET
+cp .env.example .env      # then fill in MONGODB_URI
 npm run dev               # API on :5000, React on http://localhost:5173
 ```
 

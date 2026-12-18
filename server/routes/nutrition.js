@@ -5,6 +5,7 @@ import jwt from 'jsonwebtoken';
 import { calculateNutrition, validateNutritionInput } from '../lib/nutrition.js';
 import { User } from '../models/User.js';
 import { badRequest } from '../lib/http.js';
+import { jwtSecret } from '../middleware/auth.js';
 
 const router = Router();
 
@@ -14,9 +15,9 @@ router.post('/', async (req, res) => {
   const result = calculateNutrition(input);
 
   const [scheme, token] = (req.headers.authorization ?? '').split(' ');
-  if (scheme === 'Bearer' && token && process.env.JWT_SECRET) {
+  if (scheme === 'Bearer' && token) {
     try {
-      const { sub } = jwt.verify(token, process.env.JWT_SECRET);
+      const { sub } = jwt.verify(token, jwtSecret());
       await User.updateOne({ _id: sub }, { profile: input });
     } catch { /* saving the profile is optional */ }
   }

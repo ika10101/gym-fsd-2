@@ -13,9 +13,10 @@ let mongo;
 let app;
 
 before(async () => {
-  process.env.JWT_SECRET = 'test-secret';
+  delete process.env.JWT_SECRET; // the login secret is derived from the database link
   mongo = await MongoMemoryServer.create();
   const uri = mongo.getUri();
+  process.env.MONGODB_URI = uri;
   app = createApp({ db: () => connectDB(uri) });
 });
 
