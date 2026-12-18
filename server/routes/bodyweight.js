@@ -20,7 +20,7 @@ router.put('/:date', async (req, res) => {
   if (!isISODate(date)) errors.push('date must be YYYY-MM-DD');
   if (!(kg >= 25 && kg <= 350)) errors.push('kg must be between 25 and 350');
   if (errors.length) throw badRequest(errors);
-  const entry = await BodyWeight.findOneAndUpdate({ user: req.userId, date }, { kg }, { upsert: true, new: true });
+  const entry = await BodyWeight.findOneAndUpdate({ user: req.userId, date }, { kg }, { upsert: true, returnDocument: 'after' });
   res.json({ entry });
 });
 

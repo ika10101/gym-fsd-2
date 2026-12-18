@@ -33,7 +33,7 @@ router.put('/', requireAuth, async (req, res) => {
   const plan = await Plan.findOneAndUpdate(
     { user: req.userId },
     { days, summary: body.summary ?? null },
-    { upsert: true, new: true, runValidators: true, setDefaultsOnInsert: true },
+    { upsert: true, returnDocument: 'after', runValidators: true, setDefaultsOnInsert: true },
   );
   res.json(plan);
 });
