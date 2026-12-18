@@ -9,7 +9,7 @@ import { databaseUri } from '../lib/db.js';
 export function jwtSecret() {
   if (process.env.JWT_SECRET) return process.env.JWT_SECRET;
   const uri = databaseUri();
-  if (!uri) throw new HttpError(500, 'MONGODB_URI is not set. Add it in your Vercel project settings.');
+  if (!uri) throw new HttpError(500, 'No MongoDB connection string found. Connect MongoDB Atlas in Vercel (Storage tab), then redeploy.');
   return createHash('sha256').update(`fitjournal-jwt:${uri}`).digest('hex');
 }
 
